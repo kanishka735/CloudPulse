@@ -1,0 +1,20 @@
+{
+  "name": "cloudpulse-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "check": "node --check src/server.js && node --check src/app.js && node --check src/config/db.js && node --check src/config/env.js && node --check src/routes/healthRoutes.js && node --check src/routes/incidentRoutes.js && node --check src/routes/dashboardRoutes.js && node --check src/controllers/healthController.js && node --check src/controllers/incidentController.js && node --check src/controllers/dashboardController.js && node --check src/services/incidentService.js && node --check src/services/dashboardService.js && node --check src/validators/incidentValidators.js && node --check src/middleware/notFound.js && node --check src/middleware/errorHandler.js && node --check src/middleware/requireDatabase.js && node --check src/utils/ApiError.js && node --check src/utils/asyncHandler.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "mongoose": "^9.13.6"
+  }
+}
