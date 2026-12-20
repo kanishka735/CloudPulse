@@ -145,17 +145,25 @@ If Atlas is unavailable, the integration test fails at connection setup; it does
 - Frontend `npm run check` and `npm run build`: passed (Vite production build completed).
 - Backend `npm run check`: passed.
 - Backend `npm test`: 7 passed, 1 skipped, 0 failed. The skipped test is the opt-in Atlas integration suite.
-- A live Atlas connection attempt failed during the TLS handshake (`MongoNetworkError`, SSL alert 80; no MongoDB error code). DNS/server selection reached Atlas endpoints, but authentication was never reached. Database-backed CRUD and statistics are therefore not verified in this run. Check Atlas **Network Access** for the current outbound public IP, then check any VPN, proxy, or firewall for outbound TLS to Atlas on port `27017`; no credentials were changed.
+- During demo-data preparation, the live health endpoint reported MongoDB connected. Four incidents with the `CP-DEMO-20261220-4F8C` prefix were created through the validated API and retained. The API listing returned all four; severity/status filters returned the expected records; dashboard totals matched the created records (2 Open, 1 Investigating, 1 Resolved; one incident at each severity). The standalone Atlas integration test was not rerun in this session.
 
 ## Screenshots
+
+Application screenshots captured from the running CloudPulse browser with live Atlas data:
+
+![CloudPulse dashboard with populated KPI cards and analytics](docs/screenshots/dashboard-overview.png)
+
+![CloudPulse incident register with four demo incidents](docs/screenshots/incident-list.png)
+
+![CloudPulse create incident form](docs/screenshots/create-incident-form.png)
+
+![CloudPulse incident details for a resolved demo incident](docs/screenshots/incident-details.png)
 
 The following CodeZero screenshots were supplied from the project conversation:
 
 ![CodeZero Activity 1 and P2 verification screenshot](docs/screenshots/codezero-activity-1.png)
 
 ![CodeZero backend security improvement plan; this is a plan, not proof that every item was completed](docs/screenshots/codezero-security-review.png)
-
-Dashboard, incident list, create form, and incident detail screenshots are not included yet. The application could not be reached through the local browser during this verification run, so no application screenshots were captured. No mock screenshots are used.
 
 ## AI-Assisted Development Using CodeZero
 
