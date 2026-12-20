@@ -24,6 +24,20 @@ describe('CloudPulse API without MongoDB', () => {
     assert.equal(body.database, 'disconnected');
   });
 
+  it('allows the configured local frontend origins and rejects other browser origins', async () => {
+    const allowed = await fetch(`${baseUrl}/api/v1/health`, { headers: { origin: 'http://127.0.0.1:5173' } });
+    assert.equal(allowed.headers.get('access-control-allow-origin'), 'http://127.0.0.1:5173');
+
+    const blocked = await fetch(`${baseUrl}/api/v1/health`, { headers: { origin: 'https://unapproved.example' } });
+    assert.equal(blocked.headers.get('access-control-allow-origin'), null);
+  });
+
+  it('applies Helmet headers and omits the Express signature header', async () => {
+    const response = await fetch(`${baseUrl}/api/v1/health`);
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('x-powered-by'), null);
+  });
+
   it('returns a clear unavailable response for data-backed routes', async () => {
     const response = await fetch(`${baseUrl}/api/v1/incidents`);
     const body = await response.json();

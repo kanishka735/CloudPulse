@@ -1,69 +1,171 @@
 # CloudPulse
 
-CloudPulse is a MERN application for cloud incident and operations management.
+CloudPulse is a cloud incident and operations management system for development and operations teams. It provides one place to report service incidents, assign responsibility, track severity and status, and review current operational activity.
 
-## Phase 1 setup
+**GitHub repository:** [kanishka735/CloudPulse](https://github.com/kanishka735/CloudPulse)
 
-Requirements: Node.js 20.19+ (or 22.12+) and npm, plus a reachable MongoDB instance. Node.js 24 LTS is suitable.
+## Problem statement
 
-1. Install dependencies in separate terminals:
+Incident information often ends up spread across chat, tickets, and service dashboards. CloudPulse keeps reports and their ownership in a searchable incident register, with a dashboard that summarizes live database records.
 
-   ```powershell
-   cd server
-   npm install
-   cd ..\client
-   npm install
-   ```
+## Features
 
-2. Configure the server environment:
+- Report incidents with service, environment, severity, description, and reporter contact.
+- Assign an incident to a contact and update its severity or details.
+- Track incidents as Open, Investigating, or Resolved. Reopening an incident clears its resolved timestamp.
+- View incident details and permanently delete incidents with confirmation.
+- Search by text and filter by status, severity, environment, and assignee email.
+- Browse a paginated incident list and view dashboard totals by status and severity.
+- Show loading, empty, validation, API, and disconnected-database states.
+- Retry MongoDB connection in the background while the API remains available for health checks.
 
-   ```powershell
-   cd ..\server
-   Copy-Item .env.example .env
-   ```
+## Technology
 
-   Set `MONGODB_URI` in `server/.env` to your local or hosted MongoDB connection string. Do not commit this file. The example uses a local MongoDB URI and contains no credentials.
+- React 19, Vite, Tailwind CSS, Lucide icons
+- Node.js, Express 5, Mongoose 9, MongoDB
+- Helmet, restricted CORS, and an API request limit
 
-3. Start the Express API in one terminal:
+## Architecture
 
-   ```powershell
-   cd server
-   npm run dev
-   ```
+The browser calls the Express JSON API. Express validates input, applies incident lifecycle rules, and calls Mongoose services. MongoDB is only accessed by the server; the browser never receives the connection string.
 
-4. Start the React client in another terminal:
+```text
+client/src/
+  App.jsx                 Dashboard state and navigation
+  components/             Incident form, table, detail, badges
+  services/incidentApi.js Shared HTTP client for API requests
+  utils/formatDate.js     Shared date formatting
+server/src/
+  app.js                  Express middleware and route mounting
+  server.js               Startup, connection retry, graceful shutdown
+  config/                 Environment and Mongoose connection
+  models/                 Incident schema and indexes
+  routes/                 Health, incident, dashboard endpoints
+  controllers/            HTTP input/output handling
+  services/               Incident operations and statistics aggregation
+  validators/             Request body and query validation
+  middleware/             Database readiness, 404, and error handling
+  utils/                  Shared API error and async handler
+server/tests/
+  api.test.js             API behavior without MongoDB
+  atlas.e2e.test.js       Opt-in real-database API integration test
+docs/screenshots/         Supplied CodeZero evidence and application captures
+```
 
-   ```powershell
-   cd client
-   npm run dev
-   ```
+## Prerequisites
 
-   Open the Vite URL printed in the client terminal (normally `http://localhost:5173`). Vite proxies `/api` to Express at `http://localhost:5000`.
+- Node.js 20.19+ and npm
+- A reachable MongoDB instance or MongoDB Atlas cluster
+- For Atlas: a database user and an IP access-list entry for the machine running the API
 
-The health endpoint is `GET http://localhost:5000/api/v1/health`. It returns `200` when MongoDB is connected and `503` if the database is not ready. Express stays available while MongoDB is disconnected, reports data requests as unavailable, and retries the database connection in the background. Connection errors do not print the connection string.
+## Installation and configuration
 
-## Incident API
-
-- `POST /api/v1/incidents` creates an incident.
-- `GET /api/v1/incidents` lists incidents; supports `search`, `status`, `severity`, `environment`, `assigneeEmail`, `page`, `limit`, `sortBy`, and `order` query parameters.
-- `GET /api/v1/incidents/:id` reads one incident.
-- `PUT /api/v1/incidents/:id` replaces its editable fields.
-- `PATCH /api/v1/incidents/:id` partially updates editable fields.
-- `PATCH /api/v1/incidents/:id/status` changes status and maintains `resolvedAt`.
-- `DELETE /api/v1/incidents/:id` permanently deletes an incident.
-- `GET /api/v1/dashboard/stats` returns totals by status and severity plus recent incidents.
-
-The dashboard reads live data from this API. When MongoDB is unavailable, the UI displays a connection error and retries instead of substituting sample data. The incident form validates required fields in the browser and the API validates them again before saving.
-
-## Checks
+Install dependencies in separate PowerShell terminals:
 
 ```powershell
-cd client
+cd E:\Projects\CloudPulse\server
+npm install
+Copy-Item .env.example .env
+```
+
+Edit `server/.env` locally. The checked-in example contains placeholders/local defaults only; never commit `server/.env`.
+
+```dotenv
+PORT=5000
+MONGODB_URI=mongodb+srv://<database-user>:<url-encoded-password>@<cluster-host>/cloudpulse?retryWrites=true&w=majority&authSource=admin
+FRONTEND_ORIGIN=http://localhost:5173
+```
+
+`MONGODB_URI` is required. `PORT` defaults to `5000`. `FRONTEND_ORIGIN` defaults to `http://localhost:5173`; development also allows `http://127.0.0.1:5173`. `NODE_ENV` is optional. Use the exact connection string supplied by Atlas and URL-encode reserved characters in the password.
+
+Install and start the client in a second terminal:
+
+```powershell
+cd E:\Projects\CloudPulse\client
+npm install
+npm run dev
+```
+
+Start the API in another terminal:
+
+```powershell
+cd E:\Projects\CloudPulse\server
+npm run dev
+```
+
+Open the Vite URL printed in the client terminal (normally `http://localhost:5173`). Vite proxies `/api` requests to Express on port `5000`.
+
+## API overview
+
+Base path: `/api/v1`. Request and response bodies use JSON.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/health` | API and MongoDB readiness |
+| `GET` | `/dashboard/stats` | Total, status/severity counts, and recent incidents |
+| `POST` | `/incidents` | Create an incident |
+| `GET` | `/incidents` | Search, filter, sort, and paginate incidents |
+| `GET` | `/incidents/:id` | Read incident details |
+| `PUT` | `/incidents/:id` | Replace editable incident fields |
+| `PATCH` | `/incidents/:id` | Partially update editable fields |
+| `PATCH` | `/incidents/:id/status` | Change status and maintain `resolvedAt` |
+| `DELETE` | `/incidents/:id` | Permanently delete an incident |
+
+Incident list query parameters include `search`, `status`, `severity`, `environment`, `assigneeEmail`, `page`, `limit`, `sortBy`, and `order`. The API returns `400` for invalid input, `404` when an incident is missing, and `503` when MongoDB is unavailable.
+
+## Testing
+
+Run the frontend production build and backend tests:
+
+```powershell
+cd E:\Projects\CloudPulse\client
 npm run build
 npm run check
-cd ..\server
+
+cd E:\Projects\CloudPulse\server
 npm run check
 npm test
 ```
 
-The frontend uses React, Vite, Tailwind CSS, and Lucide icons. The backend uses Express and Mongoose, with request validation and centralized error handling. No authentication is enabled in this assessment version.
+The standard API tests do not require MongoDB. The real Atlas test is opt-in and creates two uniquely marked temporary incidents through the API, checks CRUD, filtering, pagination, validation, and statistics, and deletes only those two records during cleanup:
+
+```powershell
+cd E:\Projects\CloudPulse\server
+$env:RUN_ATLAS_E2E = 'true'
+npm test
+$testExitCode = $LASTEXITCODE
+Remove-Item Env:RUN_ATLAS_E2E
+exit $testExitCode
+```
+
+If Atlas is unavailable, the integration test fails at connection setup; it does not report database-backed behavior as verified.
+
+### Verification run for this submission
+
+- Frontend `npm run check` and `npm run build`: passed (Vite production build completed).
+- Backend `npm run check`: passed.
+- Backend `npm test`: 7 passed, 1 skipped, 0 failed. The skipped test is the opt-in Atlas integration suite.
+- A live Atlas connection attempt failed during the TLS handshake (`MongoNetworkError`, SSL alert 80; no MongoDB error code). DNS/server selection reached Atlas endpoints, but authentication was never reached. Database-backed CRUD and statistics are therefore not verified in this run. Check Atlas **Network Access** for the current outbound public IP, then check any VPN, proxy, or firewall for outbound TLS to Atlas on port `27017`; no credentials were changed.
+
+## Screenshots
+
+The following CodeZero screenshots were supplied from the project conversation:
+
+![CodeZero Activity 1 and P2 verification screenshot](docs/screenshots/codezero-activity-1.png)
+
+![CodeZero backend security improvement plan; this is a plan, not proof that every item was completed](docs/screenshots/codezero-security-review.png)
+
+Dashboard, incident list, create form, and incident detail screenshots are not included yet. The application could not be reached through the local browser during this verification run, so no application screenshots were captured. No mock screenshots are used.
+
+## AI-Assisted Development Using CodeZero
+
+CodeZero was used for the initial architecture review and the genuine P2 code-quality changes. The visible review request was to review the existing CloudPulse project. The follow-up P2 work covered a shared `formatDate` utility, pagination corrections, removal of the unused `getIncidentId` helper, and removal of unnecessary `.gitkeep` files. The supplied Activity 1 screenshot shows CodeZero’s reported build and test results at that time; those are historical CodeZero results, not the final verification results in this README.
+
+The supplied security-review image shows a proposed improvement plan, including Helmet, restricted CORS, and validation review. It is included as context only and is not presented as proof that each item in the plan was implemented by CodeZero. The developer independently ran the current checks listed above. Subsequent verification and fixes performed by Codex, including health-route and middleware test updates, are not claimed as CodeZero work.
+
+## Limitations and future improvements
+
+- The assessment version has no authentication or role-based access control.
+- Reporter and assignee are contact details, not managed user accounts.
+- Deletion is permanent and there is no audit trail for incident changes.
+- Future work could add authentication, managed teams, change history, and notification integrations.

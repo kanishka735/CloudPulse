@@ -133,13 +133,6 @@ export function validateStatus(request, _response, next) {
   }
 }
 
-export function getIncidentId(request) {
-  if (!/^[a-f\d]{24}$/i.test(request.params.id)) {
-    throw new ApiError(400, 'Incident ID must be a 24-character MongoDB ID.');
-  }
-  return request.params.id;
-}
-
 export function parseIncidentQuery(query) {
   const allowed = ['search', 'status', 'severity', 'environment', 'assigneeEmail', 'page', 'limit', 'sortBy', 'order'];
   const unknown = Object.keys(query).filter((key) => !allowed.includes(key));

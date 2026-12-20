@@ -14,8 +14,11 @@ if (!mongoUri) {
   throw new Error('MONGODB_URI is required. Copy server/.env.example to server/.env and configure it.');
 }
 
+const frontendOrigin = process.env.FRONTEND_ORIGIN?.trim() || 'http://localhost:5173';
+
 export const env = Object.freeze({
   port,
   mongoUri,
   nodeEnv: process.env.NODE_ENV ?? 'development',
+  frontendOrigin,
 });

@@ -1,10 +1,6 @@
 import { ArrowUpRight, CircleUserRound } from 'lucide-react';
 import { SeverityBadge, StatusBadge } from './StatusBadge.jsx';
-
-function formatDate(value) {
-  if (!value) return '—';
-  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(value));
-}
+import { formatDate } from '../utils/formatDate.js';
 
 export function IncidentTable({ incidents, onOpen, loading, error, onRetry }) {
   if (loading) {

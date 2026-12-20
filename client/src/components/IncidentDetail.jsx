@@ -1,11 +1,7 @@
 import { useState } from 'react';
 import { AlertCircle, CalendarDays, Clock3, Pencil, Trash2, UserRound, X } from 'lucide-react';
 import { SeverityBadge, StatusBadge } from './StatusBadge.jsx';
-
-function formatDate(value) {
-  if (!value) return '—';
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
-}
+import { formatDate } from '../utils/formatDate.js';
 
 export function IncidentDetail({ incident, onClose, onEdit, onStatusChange, onDelete }) {
   const [busy, setBusy] = useState(false);
@@ -35,8 +31,8 @@ export function IncidentDetail({ incident, onClose, onEdit, onStatusChange, onDe
       <div className="detail-grid">
         <div className="detail-item"><span><UserRound size={15} /> Reporter</span><strong>{incident.reporter.name}</strong><small>{incident.reporter.email}</small></div>
         <div className="detail-item"><span><UserRound size={15} /> Assignee</span><strong>{incident.assignee?.name ?? 'Unassigned'}</strong><small>{incident.assignee?.email ?? 'No owner assigned'}</small></div>
-        <div className="detail-item"><span><CalendarDays size={15} /> Reported</span><strong>{formatDate(incident.createdAt)}</strong></div>
-        <div className="detail-item"><span><Clock3 size={15} /> Last updated</span><strong>{formatDate(incident.updatedAt)}</strong></div>
+        <div className="detail-item"><span><CalendarDays size={15} /> Reported</span><strong>{formatDate(incident.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}</strong></div>
+        <div className="detail-item"><span><Clock3 size={15} /> Last updated</span><strong>{formatDate(incident.updatedAt, { dateStyle: 'medium', timeStyle: 'short' })}</strong></div>
       </div>
       <footer className="detail-footer">
         <label className="field status-select"><span>Update status</span><select value={incident.status} disabled={busy} onChange={changeStatus}><option>Open</option><option>Investigating</option><option>Resolved</option></select></label>
